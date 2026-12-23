@@ -1,4 +1,5 @@
 #include "AbstractLazy.h"
+#include "JoinMariadb.h"
 #include "RawQueryHelper.h"
 #include "FilterSql.h"
 #include "SqlComposition.h"
@@ -663,6 +664,28 @@ ParameterizedQuery AbstractLazy::parameterizedQuery(ParameterDialect dialect) co
     default:
         return {};
     }
+}
+
+ParameterizedQuery JoinMariadb::buildParameterized() const
+{
+    // queryString() holds the validity rules (identifiers, joins, filters).
+    if (queryString().empty()) {
+        return {};
+    }
+    ParameterizedQuery result;
+    result.sql = minQueryString();
+    ParameterizedBuilder builder(AbstractLazy::ParameterDialect::MariaDB, result, false);
+    bool ok = true;
+    SqlComposition::append(result.sql, builder.where(mWhereFilter, ok));
+    if (!ok) return {};
+    SqlComposition::append(result.sql, mFilter.groupString());
+    SqlComposition::append(result.sql, builder.having(mHavingFilter, ok));
+    if (!ok) return {};
+    SqlComposition::append(result.sql, mFilter.orderbyString());
+    SqlComposition::append(result.sql, builder.pagination(mFilter.limitConditions(), ok));
+    if (!ok) return {};
+    result.sql.append(";");
+    return result;
 }
 
 }

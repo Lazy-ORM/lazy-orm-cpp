@@ -112,6 +112,11 @@ cmake --install custom
 cmake -S /path/to/app -B app-build -Dlazyorm_DIR="$HOME/lazyorm/custom/lib/cmake/lazyorm"
 ```
 
+## Oven integration
+
+`LAZYORM_WITH_OVEN` (default `OFF`) adds query execution through LazyOrm Oven.
+See [Oven integration](oven.md).
+
 ## Tests
 
 `orm_tests` defaults to `OFF`. Enable it to build the Catch2 tests. Native

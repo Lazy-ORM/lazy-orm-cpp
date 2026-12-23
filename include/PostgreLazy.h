@@ -35,6 +35,9 @@ protected:
 
 public:
   PostgreLazy();
+#if defined(LAZYORM_WITH_OVEN)
+  explicit PostgreLazy(const oven::OvenContext &context) : PostgreLazy() { setContext(context); }
+#endif
   PostgreLazy(const std::string &table, const Query &queryType);
 
   ParameterizedQuery buildParameterized() const override;

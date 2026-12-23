@@ -29,6 +29,9 @@ public:
     };
 
     LazyOrm();
+#if defined(LAZYORM_WITH_OVEN)
+    explicit LazyOrm(const oven::OvenContext &context) : LazyOrm() { setContext(context); }
+#endif
 
     std::string queryString(const DBMS_TYPE &dbms) const;
     ParameterizedQuery buildParameterized(const DBMS_TYPE &dbms) const;

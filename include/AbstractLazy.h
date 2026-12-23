@@ -1,11 +1,15 @@
 #ifndef ABSTRACTLAZY_H
 #define ABSTRACTLAZY_H
 
+#include "LazyOrmBuildConfig.h"
 #include "DbVariant.h"
 #include "FilteringAbstractLazy.h"
 #include "HavingFilter.h"
 #include "ParameterizedQuery.h"
 #include "WhereFilter.h"
+#if defined(LAZYORM_WITH_OVEN)
+#include "OvenExecutable.h"
+#endif
 
 #include <list>
 #include <vector>
@@ -17,7 +21,6 @@
 #include <cstddef>
 #include <stdexcept>
 #include <type_traits>
-
 
 namespace LazyOrm {
 
@@ -53,6 +56,9 @@ enum Unique_Keys{
 };
 
 class AbstractLazy
+#if defined(LAZYORM_WITH_OVEN)
+    : public OvenExecutable<AbstractLazy>
+#endif
 {
 public:
   enum class ParameterDialect

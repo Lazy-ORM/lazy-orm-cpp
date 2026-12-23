@@ -104,6 +104,37 @@ target_compile_features(lazyorm PUBLIC cxx_std_20)
 target_compile_definitions(lazyorm PRIVATE LazyOrm_LIBRARY
     lazy_orm_version="${PROJECT_VERSION}" $<$<CONFIG:Debug>:DEBUG_MODE>)
 
+# -----------------------------------------------------------------------------
+# Optional query execution through lazy-orm-oven (run(), OvenContext
+# constructors). This project never locates, downloads or adds Oven: the
+# enclosing build must provide the `lazy-orm-oven` target, as lazy-orm-oven's
+# own top-level build does. The two static libraries reference each other.
+# -----------------------------------------------------------------------------
+option(LAZYORM_WITH_OVEN "Enable query execution through lazy-orm-oven" OFF)
+# Recorded in a header because it changes the layout of the query classes.
+set(LAZYORM_BUILT_WITH_OVEN ${LAZYORM_WITH_OVEN})
+configure_file(include/LazyOrmBuildConfig.h.in generated/LazyOrmBuildConfig.h)
+if(LAZYORM_WITH_OVEN)
+    if(CMAKE_VERSION VERSION_LESS 3.19)
+        message(FATAL_ERROR "LAZYORM_WITH_OVEN requires CMake 3.19 or newer")
+    endif()
+    get_target_property(_lazyorm_type lazyorm TYPE)
+    if(NOT _lazyorm_type STREQUAL "STATIC_LIBRARY")
+        message(FATAL_ERROR "LAZYORM_WITH_OVEN requires a static lazyorm library "
+                            "(lazyorm and lazy-orm-oven reference each other)")
+    endif()
+    # Resolved at generate time, so Oven may be added before or after this.
+    target_link_libraries(lazyorm PUBLIC lazy-orm-oven)
+    function(_lazyorm_require_oven)
+        if(NOT TARGET lazy-orm-oven)
+            message(FATAL_ERROR "LAZYORM_WITH_OVEN is ON, but no `lazy-orm-oven` target exists. "
+                "Configure lazy-orm-oven as the top-level project (it builds LazyOrm with the "
+                "integration), or add it to your build with add_subdirectory().")
+        endif()
+    endfunction()
+    cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _lazyorm_require_oven)
+endif()
+
 option(LAZYORM_COVERAGE "Enable compiler code coverage instrumentation (GCC/Clang)" OFF)
 if(LAZYORM_COVERAGE)
     if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -126,11 +157,17 @@ set(LAZYORM_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/lazyorm")
 target_include_directories(lazyorm
     PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/generated>
     $<INSTALL_INTERFACE:${LAZYORM_INSTALL_INCLUDEDIR}>
 )
 
 
-string(JOIN ";" LazyORM_HEADERS_STRING ${LazyORM_HEADERS})
+set(_lazyorm_public_headers ${LazyORM_HEADERS}
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/LazyOrmBuildConfig.h")
+if(LAZYORM_WITH_OVEN)
+    list(APPEND _lazyorm_public_headers include/OvenExecutable.h)
+endif()
+string(JOIN ";" LazyORM_HEADERS_STRING ${_lazyorm_public_headers})
 set_target_properties(lazyorm PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     PUBLIC_HEADER "${LazyORM_HEADERS_STRING}"

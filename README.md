@@ -116,6 +116,12 @@ The bundled fallback installs both packages together. See the
 
 ---
 
+## Executing Queries with LazyOrm Oven (optional)
+
+LazyOrm only builds SQL and needs nothing else. [LazyOrm
+Oven](https://github.com/Lazy-ORM/lazy-orm-oven) can also execute it. See
+[Oven integration](docs/oven.md).
+
 ## Current Scope
 
 - LazyOrm currently focuses on SQL query construction and generation.

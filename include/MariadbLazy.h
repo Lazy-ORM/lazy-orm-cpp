@@ -29,6 +29,9 @@ protected:
 
 public:
   MariadbLazy();
+#if defined(LAZYORM_WITH_OVEN)
+  explicit MariadbLazy(const oven::OvenContext &context) : MariadbLazy() { setContext(context); }
+#endif
   MariadbLazy(const std::string &table, const Query &queryType);
 
   ParameterizedQuery buildParameterized() const override;

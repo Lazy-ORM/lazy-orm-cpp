@@ -37,6 +37,9 @@ struct Joined
 };
 
 class JoinAbstract
+#if defined(LAZYORM_WITH_OVEN)
+    : public OvenExecutable<JoinAbstract>
+#endif
 {
 private:
     LazyOrm mPrimaryOne;

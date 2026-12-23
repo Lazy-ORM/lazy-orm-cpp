@@ -31,6 +31,9 @@ protected:
 
 public:
   SqliteLazy();
+#if defined(LAZYORM_WITH_OVEN)
+  explicit SqliteLazy(const oven::OvenContext &context) : SqliteLazy() { setContext(context); }
+#endif
   SqliteLazy(const std::string &table, const Query &queryType);
 
   ParameterizedQuery buildParameterized() const override;

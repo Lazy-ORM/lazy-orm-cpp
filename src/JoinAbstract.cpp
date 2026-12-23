@@ -14,6 +14,9 @@ JoinAbstract &JoinAbstract::operator=(const JoinAbstract &other)
         auto joined = other.mJoinedOnes;
         mPrimaryOne = other.mPrimaryOne;
         mJoinedOnes.swap(joined);
+#if defined(LAZYORM_WITH_OVEN)
+        OvenExecutable<JoinAbstract>::operator=(other);
+#endif
         // WHERE assignment deliberately appends. Object assignment must copy
         // the actual condition tree, including an empty replacement.
         mWhereFilter.mNestedDbVariant.swap(where.mNestedDbVariant);

@@ -1395,7 +1395,8 @@ void setList(std::vector<DbVariant> list);
 
 Declared in `JoinAbstract.h` and `JoinMariadb.h`. `JoinAbstract` is an abstract
 join builder; `JoinMariadb` is its concrete MariaDB implementation. Join builders
-are separate from `AbstractLazy` and do not provide `buildParameterized()`.
+are separate from `AbstractLazy`. `JoinMariadb::buildParameterized()` returns the
+join with its `WHERE`, `HAVING` and `LIMIT` values bound as `?` parameters.
 
 ### Join descriptors
 

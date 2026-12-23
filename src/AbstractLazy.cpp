@@ -36,6 +36,10 @@ void AbstractLazy::copyStateFrom(const AbstractLazy &other)
     auto having = other.mHavingFilter;
     // Filter assignment stages its own copies. Only nonthrowing swaps follow.
     getCurrentFilters() = other.getFilter();
+#if defined(LAZYORM_WITH_OVEN)
+    // Adopt the context, keep this object's running state.
+    OvenExecutable<AbstractLazy>::operator=(other);
+#endif
     mQueryType = other.mQueryType;
     mTableName.swap(table);
     mProperties.swap(properties);
