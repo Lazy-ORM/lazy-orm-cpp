@@ -1,5 +1,7 @@
 #include "AbstractLazy.h"
 #include "JoinMariadb.h"
+#include "JoinPostgre.h"
+#include "JoinSqlite.h"
 #include "RawQueryHelper.h"
 #include "FilterSql.h"
 #include "SqlComposition.h"
@@ -666,26 +668,54 @@ ParameterizedQuery AbstractLazy::parameterizedQuery(ParameterDialect dialect) co
     }
 }
 
-ParameterizedQuery JoinMariadb::buildParameterized() const
+namespace {
+ParameterizedQuery buildJoinParameterized(const std::string &querySql,
+                                        const std::string &baseSql,
+                                        AbstractLazy::ParameterDialect dialect,
+                                        const WhereFilter &whereFilter,
+                                        const HavingFilter &havingFilter,
+                                        const FilteringAbstractLazy &filter)
 {
     // queryString() holds the validity rules (identifiers, joins, filters).
-    if (queryString().empty()) {
+    if (querySql.empty()) {
         return {};
     }
     ParameterizedQuery result;
-    result.sql = minQueryString();
-    ParameterizedBuilder builder(AbstractLazy::ParameterDialect::MariaDB, result, false);
+    result.sql = baseSql;
+    ParameterizedBuilder builder(dialect, result, false);
     bool ok = true;
-    SqlComposition::append(result.sql, builder.where(mWhereFilter, ok));
+    SqlComposition::append(result.sql, builder.where(whereFilter, ok));
     if (!ok) return {};
-    SqlComposition::append(result.sql, mFilter.groupString());
-    SqlComposition::append(result.sql, builder.having(mHavingFilter, ok));
+    SqlComposition::append(result.sql, filter.groupString());
+    SqlComposition::append(result.sql, builder.having(havingFilter, ok));
     if (!ok) return {};
-    SqlComposition::append(result.sql, mFilter.orderbyString());
-    SqlComposition::append(result.sql, builder.pagination(mFilter.limitConditions(), ok));
+    SqlComposition::append(result.sql, filter.orderbyString());
+    SqlComposition::append(result.sql, builder.pagination(filter.limitConditions(), ok));
     if (!ok) return {};
     result.sql.append(";");
     return result;
+}
+}
+
+ParameterizedQuery JoinMariadb::buildParameterized() const
+{
+    return buildJoinParameterized(queryString(), minQueryString(),
+                                  AbstractLazy::ParameterDialect::MariaDB,
+                                  mWhereFilter, mHavingFilter, mFilter);
+}
+
+ParameterizedQuery JoinPostgre::buildParameterized() const
+{
+    return buildJoinParameterized(queryString(), minQueryString('"'),
+                                  AbstractLazy::ParameterDialect::PostgreSQL,
+                                  mWhereFilter, mHavingFilter, mFilter);
+}
+
+ParameterizedQuery JoinSqlite::buildParameterized() const
+{
+    return buildJoinParameterized(queryString(), minQueryString(),
+                                  AbstractLazy::ParameterDialect::SQLite,
+                                  mWhereFilter, mHavingFilter, mFilter);
 }
 
 }

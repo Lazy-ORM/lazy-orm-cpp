@@ -46,8 +46,9 @@ query.run([](const LazyOrm::Result &result) {
 LazyOrm::Result result = co_await query.run();   // inside a coroutine
 ```
 
-`LazyOrm`, `MariadbLazy`, `PostgreLazy`, `SqliteLazy` and `JoinMariadb` all
-accept an `OvenContext` in their constructor or through `setContext()`.
+`LazyOrm`, `MariadbLazy`, `PostgreLazy`, `SqliteLazy`, `JoinMariadb`, `JoinPostgre`,
+and `JoinSqlite` all accept an `OvenContext` in their constructor or through
+`setContext()`.
 
 - The generic `LazyOrm` takes the dialect of the database it is routed to. The
   specific types keep theirs; a mismatch throws `oven::Error`.

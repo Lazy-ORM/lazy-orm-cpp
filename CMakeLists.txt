@@ -46,6 +46,8 @@ set(LazyORM_HEADERS
     include/FilteringLazy.h
     include/JoinAbstract.h
     include/JoinMariadb.h
+    include/JoinPostgre.h
+    include/JoinSqlite.h
 
     include/MariadbLazy.h
     include/MariadbFilteringLazy.h
@@ -96,6 +98,10 @@ add_library(lazyorm
     src/JoinAbstract.cpp
     include/JoinMariadb.h
     src/JoinMariadb.cpp
+    include/JoinPostgre.h
+    src/JoinPostgre.cpp
+    include/JoinSqlite.h
+    src/JoinSqlite.cpp
 )
 
 add_library(lazyorm::lazyorm ALIAS lazyorm)

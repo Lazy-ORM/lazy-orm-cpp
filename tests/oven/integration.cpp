@@ -5,6 +5,8 @@
 #include <oven/sql/Database.h>
 
 #include "JoinMariadb.h"
+#include "JoinPostgre.h"
+#include "JoinSqlite.h"
 #include "LazyOrm.h"
 #include "ResultRow.h"
 
@@ -135,7 +137,8 @@ public:
 }  // namespace
 
 TEMPLATE_TEST_CASE("context construction, copy and assignment", "[oven][context]",
-                   orm::LazyOrm, orm::MariadbLazy, orm::PostgreLazy, orm::SqliteLazy, orm::JoinMariadb)
+                   orm::LazyOrm, orm::MariadbLazy, orm::PostgreLazy, orm::SqliteLazy,
+                   orm::JoinMariadb, orm::JoinPostgre, orm::JoinSqlite)
 {
     static_assert(!std::is_convertible_v<oven::OvenContext, TestType>);
     Fixture f;

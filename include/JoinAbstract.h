@@ -50,6 +50,7 @@ protected:
     HavingFilter mHavingFilter;
     std::string string_join(const std::string &delimiter, const std::vector<std::string> &container) const;
     std::string minQueryString() const;
+    std::string minQueryString(char quoteChar) const;
 
 public:
     JoinAbstract();

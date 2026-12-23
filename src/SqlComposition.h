@@ -305,7 +305,7 @@ inline std::string quoteOrderIdentifier(const DbVariant &var, Dialect dialect,
     return quoted + suffix;
 }
 
-inline std::string mariaIdentifier(const std::string &name, bool allowWildcard = false)
+inline std::string dialectIdentifier(const std::string &name, char quoteChar, bool allowWildcard = false)
 {
     if (containsNullByte(name)) {
         return {};
@@ -327,7 +327,7 @@ inline std::string mariaIdentifier(const std::string &name, bool allowWildcard =
             }
             result += "*";
         } else {
-            result += quoteComponent(component, '`');
+            result += quoteComponent(component, quoteChar);
         }
         if (end == std::string::npos) {
             break;
@@ -335,6 +335,11 @@ inline std::string mariaIdentifier(const std::string &name, bool allowWildcard =
         start = end + 1;
     } while (true);
     return result;
+}
+
+inline std::string mariaIdentifier(const std::string &name, bool allowWildcard = false)
+{
+    return dialectIdentifier(name, '`', allowWildcard);
 }
 
 // Clause renderers own these separators. Only remove the duplicate separator

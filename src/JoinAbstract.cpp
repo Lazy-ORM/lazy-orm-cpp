@@ -44,7 +44,12 @@ std::vector<Joined> &JoinAbstract::operator[](const enum Joins &joinType)
 
 std::string JoinAbstract::minQueryString() const
 {
-    const auto table = SqlComposition::mariaIdentifier(mPrimaryOne.tableName());
+    return minQueryString('`');
+}
+
+std::string JoinAbstract::minQueryString(char quoteChar) const
+{
+    const auto table = SqlComposition::dialectIdentifier(mPrimaryOne.tableName(), quoteChar);
     if (table.empty() || DbVariant(mPrimaryOne.tableName()).trim().empty()) {
         return {};
     }
