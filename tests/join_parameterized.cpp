@@ -84,7 +84,7 @@ TEST_CASE("JoinPostgre quotes identifiers with double quotes, supports FULL JOIN
     REQUIRE_FALSE(bound.sql.empty());
     CHECK(bound.sql.find(hostile) == std::string::npos);
     CHECK(bound.sql.find("\"name\" = $1") != std::string::npos);
-    CHECK(bound.sql.find("HAVING COUNT(*) > $2") != std::string::npos);
+    CHECK(bound.sql.find("HAVING (COUNT(*) > $2)") != std::string::npos);
     REQUIRE(bound.params.size() == 2);
     CHECK(bound.params[0].toString() == hostile);
     CHECK(bound.params[1].toString() == "7");
@@ -117,7 +117,7 @@ TEST_CASE("JoinSqlite supports FULL JOIN and binds ? parameters", "[join][parame
     REQUIRE_FALSE(bound.sql.empty());
     CHECK(bound.sql.find(hostile) == std::string::npos);
     CHECK(bound.sql.find("`name` = ?") != std::string::npos);
-    CHECK(bound.sql.find("HAVING COUNT(*) > ?") != std::string::npos);
+    CHECK(bound.sql.find("HAVING (COUNT(*) > ?)") != std::string::npos);
     REQUIRE(bound.params.size() == 2);
     CHECK(bound.params[0].toString() == hostile);
     CHECK(bound.params[1].toString() == "7");

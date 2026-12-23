@@ -686,10 +686,10 @@ ParameterizedQuery buildJoinParameterized(const std::string &querySql,
     bool ok = true;
     SqlComposition::append(result.sql, builder.where(whereFilter, ok));
     if (!ok) return {};
-    SqlComposition::append(result.sql, filter.groupString());
+    SqlComposition::append(result.sql, filter.groupByString());
     SqlComposition::append(result.sql, builder.having(havingFilter, ok));
     if (!ok) return {};
-    SqlComposition::append(result.sql, filter.orderbyString());
+    SqlComposition::append(result.sql, filter.orderByString());
     SqlComposition::append(result.sql, builder.pagination(filter.limitConditions(), ok));
     if (!ok) return {};
     result.sql.append(";");

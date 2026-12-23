@@ -100,12 +100,14 @@ inline std::string joinedToString(const LazyOrm &primaryOne, const Joined &joine
     return {};
 }
 
+// Filter is the concrete class: its clause renderers are public there only.
+template <class Filter>
 inline std::string assembleQuery(std::string baseQuery,
                                  const std::string &whereSql,
                                  bool hasWhere,
                                  const std::string &havingSql,
                                  bool hasHaving,
-                                 const FilteringAbstractLazy &filter)
+                                 const Filter &filter)
 {
     if (baseQuery.empty() || !SqlComposition::limit(filter.limitConditions()).valid ||
         (hasWhere && whereSql.empty()) ||
