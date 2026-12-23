@@ -24,7 +24,8 @@ target_link_libraries(app PRIVATE lazyorm::lazyorm)
 
 Turning the option on without a `lazy-orm-oven` target is a configure error
 (it needs CMake 3.19 or newer). After `cmake --install` of the combined build,
-`find_package(lazyorm CONFIG REQUIRED)` finds both libraries.
+`find_package(lazyorm CONFIG REQUIRED)` and
+`find_package(LazyOrmOven CONFIG REQUIRED)` each load both libraries.
 
 ## Running a query
 
@@ -60,6 +61,21 @@ and `JoinSqlite` all accept an `OvenContext` in their constructor or through
   context, even an empty one, and keeps the target's running state.
 - Contexts stop working after `Oven::shutdown()`, which waits for accepted
   queries.
+
+## Coroutines and cancellation
+
+A coroutine must not be destroyed while its query can still complete. To give
+up on one:
+
+```cpp
+oven::AwaitCancellation cancellation;
+LazyOrm::Result r = co_await query.run().cancelWith(cancellation);
+```
+
+`cancellation.cancel()` resumes the coroutine with an `OperationAborted`
+result. `cancellation.abandon()` returns `true` if the coroutine is suspended
+and will never be resumed, so it may be destroyed. Neither stops the database
+operation: the object stays running until it finishes. See `<oven/Await.h>`.
 
 ## Build configuration
 

@@ -66,7 +66,7 @@ if(NOT LAZYORM_WITH_OVEN)
         -G "${CMAKE_GENERATOR}" "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
         -DLAZYORM_WITH_OVEN=ON)
     set_tests_properties(lazyorm.oven.missing PROPERTIES
-        PASS_REGULAR_EXPRESSION "no `lazy-orm-oven` target exists")
+        PASS_REGULAR_EXPRESSION "no `LazyOrmOven::oven` target exists")
 
     # A consumer cannot switch the class layout on by itself.
     add_library(lazyorm_layout_mismatch OBJECT EXCLUDE_FROM_ALL

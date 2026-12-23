@@ -130,10 +130,13 @@ if(LAZYORM_WITH_OVEN)
                             "(lazyorm and lazy-orm-oven reference each other)")
     endif()
     # Resolved at generate time, so Oven may be added before or after this.
-    target_link_libraries(lazyorm PUBLIC lazy-orm-oven)
+    # The exported name in both trees. BUILD_INTERFACE: Oven's package exports
+    # that target and links back to this one, so lazyormConfig.cmake adds the
+    # installed usage requirement after loading both.
+    target_link_libraries(lazyorm PUBLIC $<BUILD_INTERFACE:LazyOrmOven::oven>)
     function(_lazyorm_require_oven)
-        if(NOT TARGET lazy-orm-oven)
-            message(FATAL_ERROR "LAZYORM_WITH_OVEN is ON, but no `lazy-orm-oven` target exists. "
+        if(NOT TARGET LazyOrmOven::oven)
+            message(FATAL_ERROR "LAZYORM_WITH_OVEN is ON, but no `LazyOrmOven::oven` target exists. "
                 "Configure lazy-orm-oven as the top-level project (it builds LazyOrm with the "
                 "integration), or add it to your build with add_subdirectory().")
         endif()
