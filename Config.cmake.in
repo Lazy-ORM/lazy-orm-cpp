@@ -15,12 +15,18 @@ else()
     unset(_lazyorm_variant_includes)
 endif()
 
-if(@LAZYORM_WITH_OVEN@)
+if(@LAZYORM_WITH_OVEN@ AND NOT TARGET LazyOrmOven::oven AND NOT _LAZYORM_OVEN_FINDING_PACKAGE)
     # This package was built with LAZYORM_WITH_OVEN and needs Oven's package.
+    set(_LAZYORM_FINDING_PACKAGE ON)
     find_dependency(LazyOrmOven CONFIG PATHS "${CMAKE_CURRENT_LIST_DIR}/../LazyOrmOven" NO_DEFAULT_PATH)
+    unset(_LAZYORM_FINDING_PACKAGE)
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/lazyormTargets.cmake")
+if(@LAZYORM_WITH_OVEN@ AND NOT TARGET LazyOrmOven::oven)
+    set(lazyorm_FOUND TRUE)
+    unset(lazyorm_NOT_FOUND_MESSAGE)
+endif()
 
 set(lazyorm_LIBRARIES lazyorm::lazyorm)
 check_required_components(lazyorm)
